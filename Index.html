@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>OmegaGPT - AI Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+        
+        .app-container {
+            width: 100%;
+            max-width: 400px;
+            height: 700px;
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            flex: 1;
+        }
+        
+        .header h1 span {
+            font-size: 14px;
+            display: block;
+            opacity: 0.8;
+            font-weight: 300;
+        }
+        
+        .profile-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            border: 2px solid white;
+        }
+        
+        /* Chat Container */
+        .chat-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f5f5f5;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        /* Welcome Message */
+        .welcome-message {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .welcome-message h2 {
+            color: #333;
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+        
+        .welcome-message p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .feature-card {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .feature-card .emoji {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+        
+        .feature-card h3 {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        
+        .feature-card p {
+            font-size: 11px;
+            color: #666;
+        }
+        
+        /* Chat Bubbles */
+        .message {
+            display: flex;
+            gap: 10px;
+            max-width: 80%;
+        }
+        
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+        
+        .message.bot {
+            align-self: flex-start;
+        }
+        
+        .avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        
+        .message.user .avatar {
+            background: #4CAF50;
+        }
+        
+        .bubble {
+            background: white;
+            padding: 12px 15px;
+            border-radius: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        
+        .message.user .bubble {
+            background: #667eea;
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .message.bot .bubble {
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .bubble p {
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .timestamp {
+            font-size: 10px;
+            color: #999;
+            margin-top: 5px;
+            text-align: right;
+        }
+        
+        .message.user .timestamp {
+            color: rgba(255,255,255,0.7);
+        }
+        
+        /* Input Area */
+        .input-area {
+            padding: 15px 20px;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .input-field {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #f0f0f0;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        .input-field:focus {
+            border-color: #667eea;
+        }
+        
+        .send-btn {
+            width: 50px;
+            height: 50px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .send-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .send-btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* Navigation Bar */
+        .nav-bar {
+            display: flex;
+            justify-content: space-around;
+            padding: 10px;
+            background: white;
+            border-top: 1px solid #eee;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            color: #999;
+            font-size: 12px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .nav-item.active {
+            color: #667eea;
+        }
+        
+        .nav-item i {
+            font-size: 20px;
+        }
+        
+        /* Typing Indicator */
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 20px;
+            width: fit-content;
+        }
+        
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #999;
+            border-radius: 50%;
+            animation: typing 1s infinite ease-in-out;
+        }
+        
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="profile-icon">Ω</div>
+            <h1>
+                OmegaGPT
+                <span>AI Assistant v1.0</span>
+            </h1>
+        </div>
+        
+        <!-- Chat Container -->
+        <div class="chat-container" id="chatContainer">
+            <div class="welcome-message">
+                <h2>👋 Halo, Developer!</h2>
+                <p>OmegaGPT siap membantu Anda</p>
+            </div>
+            
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="emoji">💬</div>
+                    <h3>Chat Cerdas</h3>
+                    <p>Responsif & alami</p>
+                </div>
+                <div class="feature-card">
+                    <div class="emoji">📝</div>
+                    <h3>Teks & Kode</h3>
+                    <p>Support multi-bahasa</p>
+                </div>
+                <div class="feature-card">
+                    <div class="emoji">🔍</div>
+                    <h3>Pengetahuan</h3>
+                    <p>Update terus</p>
+                </div>
+                <div class="feature-card">
+                    <div class="emoji">⚡</div>
+                    <h3>Cepat</h3>
+                    <p>Response instan</p>
+                </div>
+            </div>
+            
+            <!-- Contoh chat -->
+            <div class="message bot">
+                <div class="avatar">Ω</div>
+                <div class="bubble">
+                    <p>Halo! Ada yang bisa saya bantu hari ini? 😊</p>
+                    <div class="timestamp">10:00</div>
+                </div>
+            </div>
+            
+            <div class="message user">
+                <div class="avatar">D</div>
+                <div class="bubble">
+                    <p>Bisa bantu coding?</p>
+                    <div class="timestamp">10:01</div>
+                </div>
+            </div>
+            
+            <div class="message bot">
+                <div class="avatar">Ω</div>
+                <div class="bubble">
+                    <p>Tentu! Saya bisa bantu berbagai bahasa pemrograman. Mau belajar apa? 🚀</p>
+                    <div class="timestamp">10:01</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Input Area -->
+        <div class="input-area">
+            <input type="text" class="input-field" placeholder="Ketik pesan..." id="messageInput">
+            <button class="send-btn" onclick="sendMessage()">➤</button>
+        </div>
+        
+        <!-- Navigation -->
+        <div class="nav-bar">
+            <div class="nav-item active">
+                <span>💬</span>
+                <span>Chat</span>
+            </div>
+            <div class="nav-item">
+                <span>🤖</span>
+                <span>Asisten</span>
+            </div>
+            <div class="nav-item">
+                <span>📚</span>
+                <span>Belajar</span>
+            </div>
+            <div class="nav-item">
+                <span>⚙️</span>
+                <span>Setting</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                const chatContainer = document.getElementById('chatContainer');
+                
+                // Add user message
+                const userMessage = document.createElement('div');
+                userMessage.className = 'message user';
+                userMessage.innerHTML = `
+                    <div class="avatar">D</div>
+                    <div class="bubble">
+                        <p>${message}</p>
+                        <div class="timestamp">${new Date().getHours()}:${String(new Date().getMinutes()).padStart(2, '0')}</div>
+                    </div>
+                `;
+                chatContainer.appendChild(userMessage);
+                
+                // Clear input
+                input.value = '';
+                
+                // Scroll to bottom
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+                
+                // Simulate bot typing
+                setTimeout(() => {
+                    const typingIndicator = document.createElement('div');
+                    typingIndicator.className = 'message bot';
+                    typingIndicator.id = 'typingIndicator';
+                    typingIndicator.innerHTML = `
+                        <div class="avatar">Ω</div>
+                        <div class="typing-indicator">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    `;
+                    chatContainer.appendChild(typingIndicator);
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                    
+                    // Simulate bot response
+                    setTimeout(() => {
+                        document.getElementById('typingIndicator')?.remove();
+                        
+                        const botMessage = document.createElement('div');
+                        botMessage.className = 'message bot';
+                        botMessage.innerHTML = `
+                            <div class="avatar">Ω</div>
+                            <div class="bubble">
+                                <p>Terima kasih pesannya! Sebagai OmegaGPT, saya siap membantu Anda belajar coding dan teknologi. Ada topik spesifik yang ingin dipelajari? 😎</p>
+                                <div class="timestamp">${new Date().getHours()}:${String(new Date().getMinutes()).padStart(2, '0')}</div>
+                            </div>
+                        `;
+                        chatContainer.appendChild(botMessage);
+                        chatContainer.scrollTop = chatContainer.scrollHeight;
+                    }, 2000);
+                }, 500);
+            }
+        }
+        
+        // Enter key to send
+        document.getElementById('messageInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
